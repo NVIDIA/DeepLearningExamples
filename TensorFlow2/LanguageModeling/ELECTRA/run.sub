@@ -80,7 +80,7 @@ LAUNCH_CMD="$BIND_CMD python run_pretraining.py \
     --learning_rate=$LR \
     --train_batch_size=$BATCHSIZE \
     --max_seq_length=512 --log_freq=10 \
-    --restore_checkpoint --phase2 \
+    --restore_checkpoint=latest --phase2 \
     --save_checkpoints_steps=$ckpt_STEPS \
     --optimizer='lamb' $skip_flag --opt_beta_1=$b1 --opt_beta_2=$b2 --lr_decay_power=$decay --end_lr=$end_lr $skip_flag --gradient_accumulation_steps=$GRAD_ACCUM_STEPS --amp --xla "
 fi;
