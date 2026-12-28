@@ -404,8 +404,8 @@ In the parameters expected by `scripts/run_pretraining.sh`, `p1` stands for phas
     -   FP32: 32-bit IEEE single precision float format.
     -   AMP: Automatic mixed precision 16 and 32-bit float format.
 -   `<num_gpus>` is the number of GPUs to use for training. Must be equal to or smaller than the number of GPUs attached to your node. Default is 8.
--   `<warmup_steps_p1>` is the percentage of training steps used for warm-up at the start of training. Default is 2000.
--   `<train_steps_p1>` is the total number of training steps. Default is 10000.
+-   `<warmup_steps_p1>` is the number of steps used for linear learning rate warmup in phase 1. Default is 2000.
+-   `<train_steps_p1>` is the total number of training steps in phase 1, including warmup. Default is 10000.
 -   `<save_checkpoint_steps>` controls how often checkpoints are saved. Default is 500.
 -   `<resume_training>` if set to `true`, training should resume from the latest model in `/results/checkpoints`. Default is `false`.
 -   `<accumulate_gradient>` a flag indicating whether a larger batch should be simulated with gradient accumulation. Default is `true`.
@@ -414,8 +414,8 @@ In the parameters expected by `scripts/run_pretraining.sh`, `p1` stands for phas
  
 -  `<training_batch_size_p2>` is per-GPU batch size used for training in phase 2. Larger batch sizes run more efficiently, but require more memory. Default is 24.
 -   `<learning_rate_p2>` is the base learning rate for training phase 2. Default is 4e-3.
--   `<warmup_steps_p2>` is the percentage of training steps used for warm-up at the start of training. Default is 200.
--   `<training_steps_p2>` is the total number of training steps for phase 2, to be continued in addition to phase 1. Default is 930.
+-   `<warmup_steps_p2>` is the number of steps used for linear learning rate warmup in phase 2. Default is 200.
+-   `<train_steps_p2>` is the total number of training steps in phase 2, including warmup. Default is 933.
 -   `<gradient_accumulation_steps_p2>` an integer indicating the number of steps to accumulate gradients over in phase 2. Effective batch size / GPU = `training_batch_size_p2` * `gradient_accumulation_steps_p2`. Default is 144.
 -   `<init_checkpoint>` A checkpoint to start the pre-training routine on (Usually a ELECTRA pretrained checkpoint). Default is `None`.
  
@@ -453,8 +453,8 @@ The complete list of the available parameters for the `run_pretraining.py` scrip
                               - Total number of training steps to perform.
  
   --num_warmup_steps NUM_WARMUP_STEPS
-                              - Number of steps of training to perform linear learning
-                                rate warmup for. For example, 0.1 = 10% of training.
+                              - Integer number of steps for linear learning rate
+                                warmup, included in --num_train_steps.
  
   --seed SEED                 - Sets the seed to use for random number generation.
  
@@ -645,7 +645,7 @@ Phase 2: (Maximum sequence length of 512)
 -   Runs on 8 GPUs with training batch size of 24 per GPU
 -   Uses a learning rate of 4e-3
 -   Has FP16 precision enabled
--   Runs for 930 steps, where the first 200 are warm-up steps
+-   Runs for 933 steps, where the first 200 are warm-up steps
 -   Saves a checkpoint every 500 iterations (keeps only the latest 5 checkpoints) and at the end of training. All checkpoints, and training logs are saved to the `results/<model_name>` directory.
 -   Creates a log file containing all the output
  
@@ -668,9 +668,11 @@ In order to run pre-training routine on an initial checkpoint, perform the follo
 Multi-node runs can be launched on a Pyxis/enroot Slurm cluster (see [Requirements](#requirements)) with the `run.sub` script with the following command for a 48-node NVIDIA DGX A100 example for both phase 1 and phase 2:
  
 ```
-BATCHSIZE=176 LR=6e-3 GRAD_ACCUM_STEPS=1 PHASE=1 STEPS=10000 WARMUP=2000 b1=0.878 b2=0.974 decay=0.5 skip_adaptive=yes end_lr=0.0 sbatch N48 --ntasks-per-node=8 run.sub
-BATCHSIZE=24 LR=4e-3 GRAD_ACCUM_STEPS=3 PHASE=2 STEPS=930 WARMUP=200 b1=0.878 b2=0.974 decay=0.5 skip_adaptive=yes end_lr=0.0 sbatch N48 --ntasks-per-node=8 run.sub
+BATCHSIZE=176 LR=6e-3 GRAD_ACCUM_STEPS=1 PHASE=1 STEPS=10000 WARMUP=2000 b1=0.878 b2=0.974 decay=0.5 skip_adaptive=yes end_lr=0.0 sbatch --nodes=48 --ntasks-per-node=8 run.sub
+BATCHSIZE=24 LR=4e-3 GRAD_ACCUM_STEPS=3 PHASE=2 STEPS=930 WARMUP=200 b1=0.878 b2=0.974 decay=0.5 skip_adaptive=yes end_lr=0.0 sbatch --nodes=48 --ntasks-per-node=8 run.sub
 ```
+
+In these examples, phase 1 uses the first 2000 of 10000 steps for warmup and the remaining 8000 for learning rate decay. Phase 2 explicitly sets `STEPS=930`, including 200 warmup steps.
  
 Checkpoint after phase 1 will be saved in `<results_dir>/models/<model_name>`. The checkpoint will be automatically picked up to resume training on phase 2. Note that phase 2 should be run after phase 1.
  

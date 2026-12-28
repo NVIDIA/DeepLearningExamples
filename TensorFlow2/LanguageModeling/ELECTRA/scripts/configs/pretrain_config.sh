@@ -202,7 +202,7 @@ dgx1_8gpu_fp32 ()
     train_steps_p2=933
     gradient_accumulation_steps_p2=576
     electra_model="base"
-    echo $train_batch_size_p1 $learning_rate_1 $precision $num_gpus $xla \
+    echo $train_batch_size_p1 $learning_rate_p1 $precision $num_gpus $xla \
          $warmup_steps_p1 $train_steps_p1 $save_checkpoint_steps \
          $resume_training $optimizer $accumulate_gradients  \
          $gradient_accumulation_steps_p1 $seed $job_name \
@@ -400,7 +400,7 @@ dgx1_1gpu_fp32 ()
     train_steps_p2=933
     gradient_accumulation_steps_p2=4608
     electra_model="base"
-    echo $train_batch_size_p1 $learning_rate_1 $precision $num_gpus $xla \
+    echo $train_batch_size_p1 $learning_rate_p1 $precision $num_gpus $xla \
          $warmup_steps_p1 $train_steps_p1 $save_checkpoint_steps \
          $resume_training $optimizer $accumulate_gradients  \
          $gradient_accumulation_steps_p1 $seed $job_name \
