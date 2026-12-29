@@ -7,7 +7,7 @@ This folder contains building code for MobileNetV2, based on
 This is the timing of [MobileNetV1](../mobilenet_v1.md) vs MobileNetV2 using
 TF-Lite on the large core of Pixel 1 phone.
 
-![mnet_v1_vs_v2_pixel1_latency.png](mnet_v1_vs_v2_pixel1_latency.png)
+![mnet_v1_vs_v2_pixel1_latency.png](https://raw.githubusercontent.com/tensorflow/models/9aed0ffbb59c8b9b125e01378c4280fdae3fd24a/research/slim/nets/mobilenet/mnet_v1_vs_v2_pixel1_latency.png)
 
 ## MACs
 MACs, also sometimes known as MADDs - the number of  multiply-accumulates needed
@@ -17,7 +17,7 @@ Below is the graph comparing V2 vs a few selected networks. The size
 of each blob represents the number of parameters. Note for [ShuffleNet](https://arxiv.org/abs/1707.01083) there
 are no published size numbers. We estimate it to be comparable to MobileNetV2 numbers.
 
-![madds_top1_accuracy](madds_top1_accuracy.png)
+![madds_top1_accuracy](https://raw.githubusercontent.com/tensorflow/models/9aed0ffbb59c8b9b125e01378c4280fdae3fd24a/research/slim/nets/mobilenet/madds_top1_accuracy.png)
 
 # Pretrained models
 ## Imagenet  Checkpoints
