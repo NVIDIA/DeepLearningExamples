@@ -517,7 +517,7 @@ def get_pytorch_val_loader(
     return PrefetchedWrapper(val_loader, 0, num_classes, one_hot), len(val_loader)
 
 
-class SynteticDataLoader(object):
+class SyntheticDataLoader(object):
     def __init__(
         self,
         batch_size,
@@ -549,6 +549,10 @@ class SynteticDataLoader(object):
             yield self.input_data, self.input_target
 
 
+# Keep the original name for callers that import the loader directly.
+SynteticDataLoader = SyntheticDataLoader
+
+
 def get_synthetic_loader(
     data_path,
     image_size,
@@ -564,7 +568,7 @@ def get_synthetic_loader(
     **kwargs,
 ):
     return (
-        SynteticDataLoader(
+        SyntheticDataLoader(
             batch_size,
             num_classes,
             3,
